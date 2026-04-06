@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -318,6 +319,40 @@ tbody td{padding:10px 13px;border-bottom:1px solid var(--border);vertical-align:
 .ok-screen p{color:var(--muted);font-size:.88rem;line-height:1.7}
 .new-btn{margin-top:16px;padding:11px 28px;background:var(--navy);color:#fff;border-radius:9px;font-weight:700;cursor:pointer;border:none;font-family:'Cairo',sans-serif;font-size:.92rem}
 
+/* ═══ CHARTS ═════════════════════════════════════════════════════ */
+.charts-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+@media(max-width:900px){.charts-row{grid-template-columns:1fr}}
+.chart-card{margin-bottom:0!important}
+
+/* Timeline */
+.tl-project{margin-bottom:18px}
+.tl-proj-hdr{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.tl-proj-num{min-width:26px;height:26px;background:var(--navy);color:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0}
+.tl-proj-name{font-size:.84rem;font-weight:700;color:var(--ink);flex:1;line-height:1.3}
+.tl-proj-pct{font-size:.78rem;font-weight:800;color:var(--sky);white-space:nowrap}
+.tl-phases{display:flex;flex-direction:column;gap:5px;padding-right:36px}
+.tl-phase{display:flex;align-items:center;gap:10px}
+.tl-phase-name{font-size:.76rem;color:var(--muted);font-weight:600;min-width:190px;flex-shrink:0;text-align:right}
+.tl-bar-track{flex:1;height:22px;background:#F0F4FA;border-radius:6px;overflow:hidden;position:relative;min-width:60px}
+.tl-bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:.68rem;font-weight:800;color:#fff;white-space:nowrap;transition:width .6s ease}
+.tl-phase-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.tl-divider{border:none;border-top:1px dashed var(--border);margin:14px 0}
+.tl-empty{color:var(--muted);font-size:.85rem;text-align:center;padding:24px}
+
+/* Support cards */
+.sup-item{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:13px 16px}
+.sup-proj{font-size:.76rem;font-weight:700;color:var(--sky);margin-bottom:4px}
+.sup-mgr{font-size:.72rem;color:var(--muted);margin-bottom:6px}
+.sup-text{font-size:.83rem;color:var(--text);line-height:1.65;border-right:3px solid var(--gold);padding-right:10px}
+.sup-empty{color:var(--muted);font-size:.85rem;text-align:center;padding:20px}
+
+/* Risk bars */
+.risk-bar-item{display:flex;align-items:center;gap:10px}
+.risk-bar-label{font-size:.82rem;font-weight:700;min-width:60px;text-align:right}
+.risk-bar-track{flex:1;height:28px;background:#F0F4FA;border-radius:8px;overflow:hidden;position:relative}
+.risk-bar-fill{height:100%;border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:.78rem;font-weight:800;color:#fff;transition:width .6s ease}
+.risk-bar-count{font-size:.82rem;font-weight:800;min-width:24px;text-align:center}
+
 /* MOBILE */
 .menu-toggle{display:none;position:fixed;top:14px;left:14px;z-index:300;width:40px;height:40px;background:var(--navy);border-radius:10px;border:none;cursor:pointer;align-items:center;justify-content:center;font-size:18px;color:#fff}
 @media(max-width:768px){
@@ -401,6 +436,8 @@ tbody td{padding:10px 13px;border-bottom:1px solid var(--border);vertical-align:
     <!-- ══ PAGE: DASHBOARD ════════════════════════════════════════ -->
     <div class="page" id="page-dashboard">
       <div class="kpi-row" id="kpiRow"></div>
+
+      <!-- جدول آخر التحديثات -->
       <div class="card">
         <div class="card-head"><div class="ch-icon">📊</div><div><div class="ch-title">آخر تحديثات المشاريع</div><div class="ch-sub">آخر تحديث لكل مشروع</div></div></div>
         <div class="card-body" style="padding:0">
@@ -411,6 +448,48 @@ tbody td{padding:10px 13px;border-bottom:1px solid var(--border);vertical-align:
           </div>
         </div>
       </div>
+
+      <!-- ── ROW: Gauge + Donut + Risk ── -->
+      <div class="charts-row" id="chartsRow1">
+        <!-- Gauge -->
+        <div class="card chart-card">
+          <div class="card-head"><div class="ch-icon">🎯</div><div><div class="ch-title">نسبة الإنجاز الكلية</div><div class="ch-sub">متوسط جميع المشاريع</div></div></div>
+          <div class="card-body" style="display:flex;flex-direction:column;align-items:center;padding:20px 16px">
+            <canvas id="gaugeCanvas" width="220" height="130"></canvas>
+            <div id="gaugePct" style="font-size:2rem;font-weight:900;color:var(--navy);margin-top:-8px;font-family:'Cairo Play',sans-serif">0%</div>
+            <div style="font-size:.75rem;color:var(--muted);margin-top:2px">متوسط الإنجاز</div>
+          </div>
+        </div>
+        <!-- Donut -->
+        <div class="card chart-card">
+          <div class="card-head"><div class="ch-icon">🥧</div><div><div class="ch-title">توزيع حالات المشاريع</div><div class="ch-sub">حسب آخر تحديث</div></div></div>
+          <div class="card-body" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;padding:16px">
+            <canvas id="donutCanvas" width="150" height="150"></canvas>
+            <div id="donutLegend" style="display:flex;flex-direction:column;gap:7px;font-size:.8rem"></div>
+          </div>
+        </div>
+        <!-- Risk -->
+        <div class="card chart-card">
+          <div class="card-head"><div class="ch-icon">⚠️</div><div><div class="ch-title">توزيع مستوى المخاطر</div><div class="ch-sub">لجميع المشاريع</div></div></div>
+          <div class="card-body" id="riskBars" style="padding:16px 20px;display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+      </div>
+
+      <!-- ── Timeline / Gantt ── -->
+      <div class="card" id="timelineCard">
+        <div class="card-head">
+          <div class="ch-icon">📅</div>
+          <div><div class="ch-title">Timeline — مراحل المشاريع</div><div class="ch-sub">التقدم الفعلي لكل مرحلة</div></div>
+        </div>
+        <div class="card-body" style="padding:16px 20px;overflow-x:auto" id="timelineBody"></div>
+      </div>
+
+      <!-- ── Support needed ── -->
+      <div class="card" id="supportCard">
+        <div class="card-head"><div class="ch-icon">🆘</div><div><div class="ch-title">الدعم المطلوب من الإدارة</div><div class="ch-sub">ملخص طلبات المدراء</div></div></div>
+        <div class="card-body" id="supportBody" style="padding:16px 20px;display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
     </div>
 
     <!-- ══ PAGE: RECORDS ══════════════════════════════════════════ -->
@@ -904,13 +983,13 @@ function fStep3(fc){
 // ═══════════════════════════════════════════════════════════════
 function renderDashboard(){
   const records=getRecords();
-  // Latest record per project
   const latest={};
   records.forEach(r=>{
     if(!latest[r.pid]||r.savedAtISO>latest[r.pid].savedAtISO) latest[r.pid]=r;
   });
   const rows=Object.values(latest);
 
+  // ── KPIs ──
   const tot=rows.length, act=rows.filter(r=>r.status==='قيد التنفيذ').length,
     don=rows.filter(r=>r.status==='مكتمل').length, lat=rows.filter(r=>r.status==='متأخر'||r.status==='متوقف').length;
   document.getElementById('kpiRow').innerHTML=`
@@ -919,6 +998,7 @@ function renderDashboard(){
     <div class="kpi k-done"><div class="kpi-n">${don}</div><div class="kpi-l">مكتملة</div></div>
     <div class="kpi k-late"><div class="kpi-n">${lat}</div><div class="kpi-l">متأخرة / متوقفة</div></div>`;
 
+  // ── Table ──
   const statMap={'قيد التنفيذ':'b-act','مكتمل':'b-don','متأخر':'b-lat','متوقف':'b-hld'};
   document.getElementById('dashTbody').innerHTML = rows.length
     ? rows.map((r,i)=>`<tr>
@@ -931,6 +1011,190 @@ function renderDashboard(){
         <td style="font-size:.78rem;color:var(--muted)">${r.savedAt}</td>
       </tr>`).join('')
     : `<tr><td colspan="7" class="tbl-empty">لا توجد تحديثات بعد — ادعُ مدراء المشاريع لتقديم تحديثاتهم</td></tr>`;
+
+  // ── Show/hide chart sections ──
+  const hasData = rows.length > 0;
+  ['chartsRow1','timelineCard','supportCard'].forEach(id=>{
+    document.getElementById(id).style.display = hasData ? '' : 'none';
+  });
+  if(!hasData) return;
+
+  // ── GAUGE ──
+  const avgPct = Math.round(rows.reduce((s,r)=>s+r.pct,0)/rows.length);
+  drawGauge(avgPct);
+  document.getElementById('gaugePct').textContent = avgPct+'%';
+
+  // ── DONUT ──
+  const statusCounts = {'قيد التنفيذ':0,'مكتمل':0,'متأخر':0,'متوقف':0,'لم يبدأ':0};
+  rows.forEach(r=>{ if(statusCounts[r.status]!==undefined) statusCounts[r.status]++; else statusCounts['لم يبدأ']++; });
+  const donutColors={'قيد التنفيذ':'#2563EB','مكتمل':'#059669','متأخر':'#DC2626','متوقف':'#F59E0B','لم يبدأ':'#6B7A99'};
+  drawDonut(statusCounts, donutColors);
+
+  // ── RISK BARS ──
+  const riskCounts={منخفض:0,متوسط:0,'عالٍ':0};
+  rows.forEach(r=>{ if(r.risk&&riskCounts[r.risk]!==undefined) riskCounts[r.risk]++; });
+  const riskColors={منخفض:'#059669',متوسط:'#F59E0B','عالٍ':'#DC2626'};
+  const maxRisk=Math.max(...Object.values(riskCounts),1);
+  document.getElementById('riskBars').innerHTML = Object.entries(riskCounts).map(([lbl,cnt])=>`
+    <div class="risk-bar-item">
+      <div class="risk-bar-label">${lbl}</div>
+      <div class="risk-bar-track">
+        <div class="risk-bar-fill" style="width:${cnt/maxRisk*100}%;background:${riskColors[lbl]}">${cnt>0?cnt+' مشاريع':''}</div>
+      </div>
+      <div class="risk-bar-count" style="color:${riskColors[lbl]}">${cnt}</div>
+    </div>`).join('');
+
+  // ── TIMELINE ──
+  renderTimeline(rows);
+
+  // ── SUPPORT ──
+  renderSupport(rows);
+}
+
+// ── GAUGE (Canvas) ──────────────────────────────────────────────────
+function drawGauge(pct){
+  const canvas=document.getElementById('gaugeCanvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2, cy=H-10, r=90;
+  const startA=Math.PI, endA=2*Math.PI;
+
+  // BG arc
+  ctx.beginPath(); ctx.arc(cx,cy,r,startA,endA);
+  ctx.strokeStyle='#E5EAF5'; ctx.lineWidth=18; ctx.lineCap='round'; ctx.stroke();
+
+  // Color arc
+  const color = pct>=75?'#059669':pct>=40?'#2563EB':'#DC2626';
+  const fillA = startA + (pct/100)*Math.PI;
+  ctx.beginPath(); ctx.arc(cx,cy,r,startA,fillA);
+  ctx.strokeStyle=color; ctx.lineWidth=18; ctx.lineCap='round'; ctx.stroke();
+
+  // Needle
+  const needleA = startA + (pct/100)*Math.PI;
+  ctx.save(); ctx.translate(cx,cy);
+  ctx.rotate(needleA);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-r+24,0);
+  ctx.strokeStyle=color; ctx.lineWidth=3; ctx.lineCap='round'; ctx.stroke();
+  ctx.restore();
+
+  // Center dot
+  ctx.beginPath(); ctx.arc(cx,cy,6,0,2*Math.PI);
+  ctx.fillStyle='#0D2347'; ctx.fill();
+
+  // Labels
+  ctx.fillStyle='#6B7A99'; ctx.font='bold 11px Cairo,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('0%', cx-r-4, cy+16);
+  ctx.fillText('100%', cx+r+8, cy+16);
+}
+
+// ── DONUT (Canvas) ──────────────────────────────────────────────────
+function drawDonut(counts, colors){
+  const canvas=document.getElementById('donutCanvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height, cx=W/2, cy=H/2, r=60, ir=36;
+  ctx.clearRect(0,0,W,H);
+  const entries=Object.entries(counts).filter(([,v])=>v>0);
+  const total=entries.reduce((s,[,v])=>s+v,0)||1;
+  let angle=-Math.PI/2;
+  entries.forEach(([lbl,cnt])=>{
+    const slice=(cnt/total)*2*Math.PI;
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,angle,angle+slice);
+    ctx.closePath(); ctx.fillStyle=colors[lbl]||'#999'; ctx.fill();
+    angle+=slice;
+  });
+  // Inner circle
+  ctx.beginPath(); ctx.arc(cx,cy,ir,0,2*Math.PI);
+  ctx.fillStyle='#fff'; ctx.fill();
+  // Total
+  ctx.fillStyle='#0D2347'; ctx.font='bold 16px Cairo,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(total, cx, cy-6);
+  ctx.fillStyle='#6B7A99'; ctx.font='11px Cairo,sans-serif';
+  ctx.fillText('مشروع', cx, cy+10);
+
+  // Legend
+  const leg=document.getElementById('donutLegend');
+  leg.innerHTML=entries.map(([lbl,cnt])=>`
+    <div style="display:flex;align-items:center;gap:7px">
+      <div style="width:10px;height:10px;border-radius:3px;background:${colors[lbl]};flex-shrink:0"></div>
+      <span style="color:#1A2540;font-weight:700">${lbl}</span>
+      <span style="color:#6B7A99;font-size:.72rem;margin-right:auto;padding-right:8px">${cnt}</span>
+    </div>`).join('');
+}
+
+// ── TIMELINE ────────────────────────────────────────────────────────
+function renderTimeline(rows){
+  const projs=getProjects();
+  const tl=document.getElementById('timelineBody');
+  if(!rows.length){ tl.innerHTML='<div class="tl-empty">لا توجد بيانات</div>'; return; }
+
+  const phaseColors=['#1246AA','#0891B2','#059669','#7C3AED','#D97706','#DC2626'];
+  const statusFill={'قيد التنفيذ':'#2563EB','مكتمل':'#059669','متأخر':'#DC2626','متوقف':'#F59E0B','لم يبدأ':'#9CA3AF'};
+
+  let html='';
+  rows.forEach((r,ri)=>{
+    const proj=projs.find(p=>p.id===r.pid);
+    const phases=proj?proj.phases:[];
+    const curIdx=phases.indexOf(r.phase);
+    const shortName=r.pname.length>45?r.pname.substring(0,45)+'...':r.pname;
+
+    html+=`<div class="tl-project">
+      <div class="tl-proj-hdr">
+        <div class="tl-proj-num">${r.pid}</div>
+        <div class="tl-proj-name">${shortName}</div>
+        <div class="tl-proj-pct">${r.pct}%</div>
+        <span class="badge ${r.status==='قيد التنفيذ'?'b-act':r.status==='مكتمل'?'b-don':r.status==='متأخر'?'b-lat':'b-hld'}" style="margin-right:8px">${r.status}</span>
+      </div>
+      <div class="tl-phases">`;
+
+    if(phases.length===0){
+      html+=`<div style="font-size:.78rem;color:var(--muted)">لا توجد مراحل</div>`;
+    } else {
+      phases.forEach((ph,pi)=>{
+        const isDone = pi < curIdx;
+        const isCurrent = pi === curIdx;
+        const phasePct = isDone ? 100 : isCurrent ? r.pct : 0;
+        const color = isDone ? '#059669' : isCurrent ? (statusFill[r.status]||'#2563EB') : '#E5EAF5';
+        const textColor = phasePct>12 ? '#fff' : '#6B7A99';
+        const dotColor = isDone ? '#059669' : isCurrent ? (statusFill[r.status]||'#2563EB') : '#DDE3EF';
+
+        html+=`<div class="tl-phase">
+          <div class="tl-phase-name">${ph}</div>
+          <div class="tl-phase-dot" style="background:${dotColor}"></div>
+          <div class="tl-bar-track">
+            <div class="tl-bar-fill" style="width:${phasePct}%;background:${phasePct>0?color:'transparent'}">
+              ${phasePct>15?(isDone?'مكتملة ✓':isCurrent?`${r.pct}%`:''):''}
+            </div>
+            ${phasePct===0?`<span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:.66rem;color:#9CA3AF;font-weight:600">لم تبدأ</span>`:''}
+          </div>
+        </div>`;
+      });
+    }
+
+    html+=`</div></div>`;
+    if(ri<rows.length-1) html+=`<hr class="tl-divider">`;
+  });
+
+  tl.innerHTML=html;
+}
+
+// ── SUPPORT ─────────────────────────────────────────────────────────
+function renderSupport(rows){
+  const sb=document.getElementById('supportBody');
+  const withSupport=rows.filter(r=>r.sup&&r.sup.trim());
+  if(!withSupport.length){
+    sb.innerHTML=`<div class="sup-empty">✅ لا توجد طلبات دعم حالياً</div>`;
+    return;
+  }
+  sb.innerHTML=withSupport.map(r=>`
+    <div class="sup-item">
+      <div class="sup-proj">📌 ${r.pname}</div>
+      <div class="sup-mgr">👤 ${r.mgr} &nbsp;·&nbsp; ${r.savedAt}</div>
+      <div class="sup-text">${r.sup}</div>
+    </div>`).join('');
 }
 
 // ═══════════════════════════════════════════════════════════════
