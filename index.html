@@ -1,0 +1,1094 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة متابعة المشاريع</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Cairo+Play:wght@700;900&display=swap');
+
+:root {
+  --ink:    #0A1628;
+  --navy:   #0D2347;
+  --blue:   #1246AA;
+  --sky:    #2563EB;
+  --teal:   #0891B2;
+  --gold:   #D97706;
+  --sand:   #FEF3C7;
+  --green:  #059669;
+  --red:    #DC2626;
+  --amber:  #F59E0B;
+  --bg:     #F0F4FA;
+  --surface:#FFFFFF;
+  --panel:  #F8FAFD;
+  --border: #DDE3EF;
+  --muted:  #6B7A99;
+  --text:   #1A2540;
+  --shadow: 0 2px 16px rgba(10,22,40,.08);
+  --shadow-lg: 0 8px 40px rgba(10,22,40,.14);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ═══ SIDEBAR ═══════════════════════════════════════════════════ */
+.layout{display:flex;min-height:100vh}
+
+.sidebar{
+  width:240px;flex-shrink:0;
+  background:var(--navy);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;right:0;height:100vh;
+  z-index:200;
+  transition:transform .3s ease;
+}
+.sb-logo{
+  padding:24px 20px 20px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.sb-logo-mark{
+  width:40px;height:40px;
+  background:linear-gradient(135deg,var(--gold),var(--teal));
+  border-radius:10px;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.sb-logo h1{font-size:.85rem;font-weight:900;color:#fff;line-height:1.4;font-family:'Cairo Play',sans-serif}
+.sb-logo p{font-size:.65rem;color:rgba(255,255,255,.4);margin-top:2px}
+
+.sb-nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:3px}
+.nav-label{font-size:.62rem;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.08em;padding:10px 8px 4px}
+.nav-btn{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:9px;
+  cursor:pointer;border:none;background:transparent;
+  color:rgba(255,255,255,.55);font-family:'Cairo',sans-serif;
+  font-size:.82rem;font-weight:600;width:100%;text-align:right;
+  transition:all .2s;
+}
+.nav-btn:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-btn.active{background:rgba(255,255,255,.12);color:#fff}
+.nav-btn .ni{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.nav-btn.active .ni{background:var(--sky)}
+
+.sb-footer{padding:16px 12px;border-top:1px solid rgba(255,255,255,.08)}
+.admin-chip{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;border-radius:8px;
+  background:rgba(217,119,6,.15);border:1px solid rgba(217,119,6,.25);
+  font-size:.72rem;font-weight:700;color:var(--gold);cursor:pointer;
+}
+
+/* ═══ MAIN ═══════════════════════════════════════════════════════ */
+.main{margin-right:240px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 28px;height:60px;display:flex;align-items:center;gap:16px;
+  position:sticky;top:0;z-index:100;box-shadow:0 1px 0 var(--border);
+}
+.topbar-title{font-size:1rem;font-weight:700;color:var(--ink);font-family:'Cairo Play',sans-serif}
+.topbar-sub{font-size:.76rem;color:var(--muted);margin-top:1px}
+.topbar-right{margin-right:auto;display:flex;align-items:center;gap:10px}
+.date-badge{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:20px;padding:5px 14px;
+  font-size:.75rem;color:var(--muted);font-weight:600;
+}
+.date-badge strong{color:var(--navy)}
+
+.content{padding:28px;flex:1}
+
+/* ═══ PAGE SECTIONS (tabs) ═══════════════════════════════════════ */
+.page{display:none}.page.active{display:block}
+
+/* ═══ CARDS ══════════════════════════════════════════════════════ */
+.card{
+  background:var(--surface);border-radius:14px;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);margin-bottom:20px;overflow:hidden;
+}
+.card-head{
+  padding:16px 22px;display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid var(--border);
+}
+.ch-icon{
+  width:36px;height:36px;border-radius:9px;
+  background:var(--navy);display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+.ch-title{font-size:.95rem;font-weight:700;color:var(--ink)}
+.ch-sub{font-size:.73rem;color:var(--muted);margin-top:1px}
+.card-body{padding:22px}
+
+/* ═══ KPI ROW ════════════════════════════════════════════════════ */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{
+  background:var(--surface);border-radius:13px;border:1px solid var(--border);
+  padding:18px 20px;position:relative;overflow:hidden;
+}
+.kpi::before{content:'';position:absolute;top:0;right:0;width:4px;height:100%}
+.kpi.k-tot::before{background:var(--navy)}
+.kpi.k-act::before{background:var(--sky)}
+.kpi.k-done::before{background:var(--green)}
+.kpi.k-late::before{background:var(--red)}
+.kpi-n{font-size:2rem;font-weight:900;color:var(--ink);font-family:'Cairo Play',sans-serif;line-height:1}
+.kpi-l{font-size:.75rem;color:var(--muted);font-weight:600;margin-top:4px}
+.kpi-sub{font-size:.7rem;color:var(--muted);margin-top:2px}
+
+/* ═══ FORM FIELDS ════════════════════════════════════════════════ */
+.field{margin-bottom:18px}.field:last-child{margin-bottom:0}
+.fld-label{
+  display:block;font-size:.82rem;font-weight:700;
+  color:var(--navy);margin-bottom:7px;
+}
+.fld-label .req{color:var(--red);margin-right:3px}
+.fld-label .hint{font-weight:400;color:var(--muted);font-size:.76rem}
+input[type=text],input[type=date],input[type=number],input[type=password],
+select,textarea{
+  width:100%;padding:10px 13px;
+  border:1.5px solid var(--border);border-radius:9px;
+  font-family:'Cairo',sans-serif;font-size:.9rem;
+  color:var(--text);background:var(--panel);
+  transition:border-color .2s,box-shadow .2s;outline:none;direction:rtl;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--sky);background:#fff;
+  box-shadow:0 0 0 3px rgba(37,99,235,.1);
+}
+textarea{resize:vertical;min-height:80px;line-height:1.7}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.two{grid-template-columns:1fr}}
+
+/* STATUS CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip-r{display:none}
+.chip-l{
+  padding:8px 18px;border:2px solid var(--border);
+  border-radius:100px;font-size:.82rem;font-weight:700;
+  cursor:pointer;transition:all .2s;color:var(--muted);background:var(--panel);
+}
+#cs1:checked+.chip-l{background:#2563EB;color:#fff;border-color:#2563EB}
+#cs2:checked+.chip-l{background:#059669;color:#fff;border-color:#059669}
+#cs3:checked+.chip-l{background:#DC2626;color:#fff;border-color:#DC2626}
+#cs4:checked+.chip-l{background:#F59E0B;color:#fff;border-color:#F59E0B}
+#cs5:checked+.chip-l{background:#6B7A99;color:#fff;border-color:#6B7A99}
+
+/* SLIDER */
+.sl-row{display:flex;align-items:center;gap:14px}
+input[type=range]{flex:1;height:8px;border:none;padding:0;background:transparent;-webkit-appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to left,var(--sky) var(--v,0%),var(--border) var(--v,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;background:var(--navy);border-radius:50%;margin-top:-7px;border:3px solid #fff;box-shadow:0 2px 8px rgba(10,22,40,.25);cursor:pointer}
+.pct-pill{min-width:56px;padding:5px 10px;background:var(--navy);color:#fff;border-radius:20px;font-weight:800;font-size:.88rem;text-align:center}
+
+/* PHASES */
+.ph-list{display:flex;flex-direction:column;gap:5px}
+.ph-r{display:none}
+.ph-l{
+  display:flex;align-items:center;gap:10px;padding:10px 13px;
+  border:1.5px solid var(--border);border-radius:9px;
+  cursor:pointer;transition:all .2s;background:var(--panel);
+}
+.ph-l:hover{border-color:var(--sky);background:#EFF6FF}
+.ph-r:checked+.ph-l{border-color:var(--navy);background:#EFF6FF}
+.ph-num{width:24px;height:24px;background:var(--border);color:var(--muted);border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;transition:all .2s}
+.ph-r:checked+.ph-l .ph-num{background:var(--navy);color:#fff}
+.ph-txt{font-size:.86rem;font-weight:600}
+
+/* RISK */
+.risk-g{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.risk-r{display:none}
+.risk-l{padding:11px;text-align:center;border:2px solid var(--border);border-radius:11px;font-weight:700;font-size:.86rem;cursor:pointer;transition:all .2s;color:var(--muted);background:var(--panel)}
+#rr1:checked+.risk-l{background:#ECFDF5;border-color:#059669;color:#065F46}
+#rr2:checked+.risk-l{background:#FFFBEB;border-color:#F59E0B;color:#92400E}
+#rr3:checked+.risk-l{background:#FEF2F2;border-color:#DC2626;color:#DC2626}
+
+/* PROJ SELECT */
+.proj-list{display:flex;flex-direction:column;gap:6px}
+.proj-itm{display:flex;align-items:center;gap:11px;padding:12px 14px;border:1.5px solid var(--border);border-radius:11px;cursor:pointer;transition:all .2s;background:var(--panel)}
+.proj-itm:hover{border-color:var(--sky);background:#EFF6FF}
+.proj-itm.sel{border-color:var(--navy);background:#EFF6FF;box-shadow:0 0 0 2px rgba(13,35,71,.07)}
+.proj-badge{min-width:32px;height:32px;background:var(--border);color:var(--muted);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.82rem;transition:all .2s;flex-shrink:0}
+.proj-itm.sel .proj-badge{background:var(--navy);color:#fff}
+.proj-name{font-size:.87rem;font-weight:700;line-height:1.4;flex:1}
+.proj-mgr{font-size:.72rem;color:var(--muted);margin-top:2px}
+.chk-circle{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.62rem;color:#fff;transition:all .2s}
+.proj-itm.sel .chk-circle{background:var(--navy);border-color:var(--navy)}
+
+/* STEPPER */
+.stepper{display:flex;align-items:center;gap:4px;margin-bottom:22px;padding:14px 22px;background:var(--surface);border-radius:12px;border:1px solid var(--border);overflow-x:auto}
+.stp{display:flex;align-items:center;gap:8px;white-space:nowrap;opacity:.35;transition:opacity .3s;cursor:default}
+.stp.active{opacity:1}.stp.done{opacity:.65}
+.stp-c{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.73rem;font-weight:800;background:var(--surface);color:var(--muted);transition:all .3s;flex-shrink:0}
+.stp.active .stp-c{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 0 0 4px rgba(13,35,71,.1)}
+.stp.done .stp-c{background:var(--teal);border-color:var(--teal);color:#fff}
+.stp-lbl{font-size:.79rem;font-weight:700}
+.stp-sep{color:var(--border);margin:0 6px;font-size:.9rem}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:10px;margin-top:6px}
+.btn{padding:12px 24px;border-radius:10px;font-family:'Cairo',sans-serif;font-size:.92rem;font-weight:700;cursor:pointer;border:none;transition:all .22s}
+.btn-primary{background:var(--navy);color:#fff;flex:1;box-shadow:0 4px 14px rgba(10,22,40,.2)}
+.btn-primary:hover{background:#142d5a;transform:translateY(-1px)}
+.btn-success{background:linear-gradient(135deg,var(--green),var(--teal));color:#fff;flex:1;box-shadow:0 4px 14px rgba(5,150,105,.25)}
+.btn-success:hover{transform:translateY(-1px)}
+.btn-back{background:var(--surface);color:var(--muted);border:1.5px solid var(--border);padding:12px 20px}
+.btn-back:hover{background:var(--bg)}
+.btn-danger{background:#FEF2F2;color:var(--red);border:1.5px solid #FECACA;padding:9px 18px;font-size:.82rem}
+.btn-small{padding:7px 16px;font-size:.8rem;border-radius:8px}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:11px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+thead th{background:var(--navy);color:#fff;padding:10px 13px;text-align:right;white-space:nowrap;font-weight:700;font-size:.8rem}
+tbody tr{transition:background .15s}
+tbody tr:nth-child(odd){background:var(--panel)}
+tbody tr:hover{background:#EFF6FF}
+tbody td{padding:10px 13px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl-empty{padding:40px;text-align:center;color:var(--muted);font-size:.88rem}
+
+/* BADGES */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.73rem;font-weight:700}
+.b-act{background:#DBEAFE;color:#1D4ED8}
+.b-don{background:#D1FAE5;color:#065F46}
+.b-lat{background:#FEE2E2;color:#991B1B}
+.b-hld{background:#FEF3C7;color:#92400E}
+.b-non{background:#F1F5F9;color:#475569}
+
+/* PBAR */
+.pbar-wrap{display:flex;align-items:center;gap:8px}
+.pbar-t{width:70px;height:7px;background:var(--border);border-radius:4px;overflow:hidden;flex-shrink:0}
+.pbar-f{height:100%;border-radius:4px;background:var(--sky)}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--ink);color:#fff;padding:12px 22px;border-radius:11px;
+  font-size:.86rem;font-weight:600;z-index:9999;
+  transition:transform .3s ease;pointer-events:none;white-space:nowrap;
+  box-shadow:0 8px 30px rgba(0,0,0,.25);
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,22,40,.5);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:16px;padding:28px;width:90%;max-width:440px;box-shadow:var(--shadow-lg);transform:scale(.95);transition:transform .25s}
+.modal-overlay.open .modal{transform:scale(1)}
+.modal-title{font-size:1rem;font-weight:800;color:var(--ink);margin-bottom:4px}
+.modal-sub{font-size:.78rem;color:var(--muted);margin-bottom:20px}
+.modal-actions{display:flex;gap:10px;margin-top:20px;justify-content:flex-start}
+
+/* EXPORT SECTION */
+.export-box{
+  background:linear-gradient(135deg,#EEF2FF,#E0F2FE);
+  border:1px solid #BFDBFE;border-radius:13px;
+  padding:20px 24px;
+}
+.export-box h3{font-size:.95rem;font-weight:800;color:var(--navy);margin-bottom:6px}
+.export-box p{font-size:.82rem;color:#1e3a7a;line-height:1.7;margin-bottom:14px}
+.export-btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.export-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 20px;border-radius:9px;font-family:'Cairo',sans-serif;
+  font-size:.86rem;font-weight:700;cursor:pointer;border:none;transition:all .22s;
+}
+.eb-excel{background:var(--green);color:#fff;box-shadow:0 3px 10px rgba(5,150,105,.25)}
+.eb-excel:hover{transform:translateY(-1px)}
+.eb-csv{background:var(--surface);color:var(--navy);border:1.5px solid var(--border)}
+.eb-csv:hover{background:var(--bg)}
+
+/* ADMIN TABLE ACTIONS */
+.act-cell{display:flex;gap:6px}
+.act-btn{width:28px;height:28px;border-radius:7px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .2s}
+.act-edit{background:#EFF6FF;color:var(--sky)}
+.act-del{background:#FEF2F2;color:var(--red)}
+.act-btn:hover{transform:scale(1.1)}
+
+/* SUCCESS SCREEN */
+.success-screen{text-align:center;padding:40px 20px;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.ok-ring{width:80px;height:80px;margin:0 auto 18px;background:linear-gradient(135deg,var(--green),var(--teal));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 8px 28px rgba(5,150,105,.3);animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.ok-screen h2{font-size:1.25rem;font-weight:900;color:var(--navy);margin-bottom:6px;font-family:'Cairo Play',sans-serif}
+.ok-screen p{color:var(--muted);font-size:.88rem;line-height:1.7}
+.new-btn{margin-top:16px;padding:11px 28px;background:var(--navy);color:#fff;border-radius:9px;font-weight:700;cursor:pointer;border:none;font-family:'Cairo',sans-serif;font-size:.92rem}
+
+/* MOBILE */
+.menu-toggle{display:none;position:fixed;top:14px;left:14px;z-index:300;width:40px;height:40px;background:var(--navy);border-radius:10px;border:none;cursor:pointer;align-items:center;justify-content:center;font-size:18px;color:#fff}
+@media(max-width:768px){
+  .sidebar{transform:translateX(100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-right:0}
+  .menu-toggle{display:flex}
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ANIMATIONS */
+.card{animation:cardIn .35s ease both}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle">☰</button>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-mark">🏛️</div>
+    <h1>منصة متابعة المشاريع</h1>
+    <p>وكالة التحول الرقمي والمدن الذكية</p>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-label">المدير</div>
+    <button class="nav-btn active" data-page="form" onclick="goPage('form',this)">
+      <div class="ni">📝</div> تقديم تحديث
+    </button>
+    <div class="nav-label" style="margin-top:8px">المسؤول</div>
+    <button class="nav-btn" data-page="dashboard" onclick="goPage('dashboard',this)">
+      <div class="ni">📊</div> لوحة المتابعة
+    </button>
+    <button class="nav-btn" data-page="records" onclick="goPage('records',this)">
+      <div class="ni">📋</div> سجل التحديثات
+    </button>
+    <button class="nav-btn" data-page="export" onclick="goPage('export',this)">
+      <div class="ni">📤</div> تصدير Power BI
+    </button>
+    <button class="nav-btn" data-page="admin" onclick="requireAdmin('admin',this)">
+      <div class="ni">⚙️</div> إدارة النظام
+    </button>
+  </nav>
+  <div class="sb-footer">
+    <div class="admin-chip" onclick="requireAdmin('admin',document.querySelector('[data-page=admin]'))">
+      🔐 لوحة المسؤول
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title" id="pageTitle">تقديم تحديث مشروع</div>
+      <div class="topbar-sub" id="pageSub">اختر مشروعك وأدخل آخر تحديث</div>
+    </div>
+    <div class="topbar-right">
+      <div class="date-badge"><strong id="todayStr"></strong></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ PAGE: FORM ══════════════════════════════════════════════ -->
+    <div class="page active" id="page-form">
+      <div class="stepper" id="formStepper">
+        <div class="stp active" id="sd0"><div class="stp-c" id="sc0">1</div><span class="stp-lbl">المشروع</span></div>
+        <div class="stp-sep">‹</div>
+        <div class="stp" id="sd1"><div class="stp-c" id="sc1">2</div><span class="stp-lbl">التقدم</span></div>
+        <div class="stp-sep">‹</div>
+        <div class="stp" id="sd2"><div class="stp-c" id="sc2">3</div><span class="stp-lbl">التفاصيل</span></div>
+        <div class="stp-sep">‹</div>
+        <div class="stp" id="sd3"><div class="stp-c" id="sc3">4</div><span class="stp-lbl">الحفظ</span></div>
+      </div>
+      <div id="formContent"></div>
+    </div>
+
+    <!-- ══ PAGE: DASHBOARD ════════════════════════════════════════ -->
+    <div class="page" id="page-dashboard">
+      <div class="kpi-row" id="kpiRow"></div>
+      <div class="card">
+        <div class="card-head"><div class="ch-icon">📊</div><div><div class="ch-title">آخر تحديثات المشاريع</div><div class="ch-sub">آخر تحديث لكل مشروع</div></div></div>
+        <div class="card-body" style="padding:0">
+          <div class="tbl-wrap" style="border:none;border-radius:0">
+            <table><thead><tr>
+              <th>#</th><th>المشروع</th><th>المدير</th><th>الحالة</th><th>الإنجاز</th><th>المرحلة الحالية</th><th>آخر تحديث</th>
+            </tr></thead><tbody id="dashTbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: RECORDS ══════════════════════════════════════════ -->
+    <div class="page" id="page-records">
+      <div class="card">
+        <div class="card-head">
+          <div class="ch-icon">📋</div>
+          <div><div class="ch-title">سجل جميع التحديثات</div><div class="ch-sub" id="recordsSub"></div></div>
+          <div style="margin-right:auto;display:flex;gap:8px">
+            <button class="btn btn-danger btn-small" onclick="confirmClearAll()">🗑️ مسح الكل</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="tbl-wrap" style="border:none;border-radius:0">
+            <table><thead><tr>
+              <th>#</th><th>المشروع</th><th>المدير</th><th>الحالة</th><th>الإنجاز</th><th>المرحلة</th><th>المخاطر</th><th>تاريخ التحديث</th><th></th>
+            </tr></thead><tbody id="recordsTbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: EXPORT ════════════════════════════════════════════ -->
+    <div class="page" id="page-export">
+      <div class="card">
+        <div class="card-head"><div class="ch-icon">📤</div><div><div class="ch-title">تصدير البيانات لـ Power BI</div><div class="ch-sub">صدِّر قاعدة البيانات وارتبط بها مباشرة</div></div></div>
+        <div class="card-body">
+          <div class="export-box">
+            <h3>📊 تصدير ملف Excel لـ Power BI</h3>
+            <p>يُصدَّر ملف Excel يحتوي على <strong>بيانات_PowerBI</strong> و<strong>مراحل_المشاريع</strong>.
+            احفظه <strong>بنفس الاسم وفي نفس المسار دائماً</strong> ثم افتح Power BI واضغط <strong>تحديث</strong>.</p>
+            <div class="export-btn-row">
+              <button class="export-btn eb-excel" onclick="exportExcel()">📥 تصدير Excel (.xlsx)</button>
+              <button class="export-btn eb-csv" onclick="exportCSV()">📄 تصدير CSV</button>
+            </div>
+          </div>
+          <div style="margin-top:22px">
+            <div class="card-head" style="border:1px solid var(--border);border-radius:11px 11px 0 0;background:var(--panel)">
+              <div class="ch-icon" style="background:var(--teal)">🔗</div>
+              <div><div class="ch-title">ربط Power BI — خطوات مرة واحدة فقط</div></div>
+            </div>
+            <div style="border:1px solid var(--border);border-top:none;border-radius:0 0 11px 11px;padding:18px 20px">
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;gap:12px;align-items:flex-start">
+                  <div style="min-width:26px;height:26px;background:var(--navy);color:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0">1</div>
+                  <p style="font-size:.85rem;line-height:1.65;color:var(--text)">احفظ ملف Excel المُصدَّر دائماً بنفس الاسم <code style="background:var(--panel);padding:1px 6px;border-radius:5px;font-size:.8rem">متابعة_المشاريع_PowerBI.xlsx</code> في نفس المسار</p>
+                </div>
+                <div style="display:flex;gap:12px;align-items:flex-start">
+                  <div style="min-width:26px;height:26px;background:var(--navy);color:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0">2</div>
+                  <p style="font-size:.85rem;line-height:1.65;color:var(--text)">افتح <strong>Power BI Desktop</strong> ← الحصول على البيانات ← Excel Workbook ← اختر الملف</p>
+                </div>
+                <div style="display:flex;gap:12px;align-items:flex-start">
+                  <div style="min-width:26px;height:26px;background:var(--navy);color:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0">3</div>
+                  <p style="font-size:.85rem;line-height:1.65;color:var(--text)">اختر ورقتي <strong>بيانات_PowerBI</strong> و<strong>مراحل_المشاريع</strong> ← تحميل ← صمِّم اللوحة</p>
+                </div>
+                <div style="display:flex;gap:12px;align-items:flex-start">
+                  <div style="min-width:26px;height:26px;background:var(--green);color:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0">✓</div>
+                  <p style="font-size:.85rem;line-height:1.65;color:var(--text)"><strong>في كل اجتماع:</strong> صدِّر من هنا ← احفظ بنفس الاسم ← افتح Power BI ← اضغط <strong>"تحديث"</strong> ← اللوحة تتحدث تلقائياً ✓</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: ADMIN ════════════════════════════════════════════ -->
+    <div class="page" id="page-admin">
+      <div class="two" style="margin-bottom:20px">
+        <!-- Managers -->
+        <div class="card" style="margin-bottom:0">
+          <div class="card-head">
+            <div class="ch-icon">👥</div>
+            <div><div class="ch-title">مدراء المشاريع</div><div class="ch-sub">القائمة المنسدلة في النموذج</div></div>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <label class="fld-label">إضافة مدير جديد</label>
+              <div style="display:flex;gap:8px">
+                <input type="text" id="newMgrInput" placeholder="اسم المدير كاملاً">
+                <button class="btn btn-primary btn-small" onclick="addManager()" style="flex:0;white-space:nowrap">+ إضافة</button>
+              </div>
+            </div>
+            <div class="tbl-wrap">
+              <table><thead><tr><th>#</th><th>الاسم</th><th></th></tr></thead>
+              <tbody id="mgrTbody"></tbody></table>
+            </div>
+          </div>
+        </div>
+        <!-- Projects -->
+        <div class="card" style="margin-bottom:0">
+          <div class="card-head">
+            <div class="ch-icon">🗂️</div>
+            <div><div class="ch-title">المشاريع</div><div class="ch-sub">إدارة قائمة المشاريع</div></div>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <label class="fld-label">إضافة مشروع جديد</label>
+              <input type="text" id="newProjName" placeholder="اسم المشروع" style="margin-bottom:6px">
+              <input type="text" id="newProjPhases" placeholder="المراحل مفصولة بفاصلة: مرحلة1، مرحلة2" style="margin-bottom:6px">
+              <button class="btn btn-primary btn-small" onclick="addProject()" style="width:100%">+ إضافة مشروع</button>
+            </div>
+            <div class="tbl-wrap">
+              <table><thead><tr><th>#</th><th>المشروع</th><th>المراحل</th><th></th></tr></thead>
+              <tbody id="projTbody"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Password change -->
+      <div class="card">
+        <div class="card-head"><div class="ch-icon">🔐</div><div><div class="ch-title">تغيير كلمة مرور المسؤول</div></div></div>
+        <div class="card-body">
+          <div class="two">
+            <div class="field"><label class="fld-label">كلمة المرور الجديدة</label><input type="password" id="newPw1" placeholder="أدخل كلمة المرور"></div>
+            <div class="field"><label class="fld-label">تأكيد كلمة المرور</label><input type="password" id="newPw2" placeholder="أعد الإدخال"></div>
+          </div>
+          <button class="btn btn-primary btn-small" onclick="changePassword()">حفظ كلمة المرور</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- MODAL: Admin Login -->
+<div class="modal-overlay" id="adminModal">
+  <div class="modal">
+    <div class="modal-title">🔐 دخول المسؤول</div>
+    <div class="modal-sub">هذه الصفحة للمسؤول عن النظام فقط</div>
+    <div class="field">
+      <label class="fld-label">كلمة المرور</label>
+      <input type="password" id="adminPwInput" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter')checkAdmin()">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary btn-small" onclick="checkAdmin()">دخول</button>
+      <button class="btn btn-back btn-small" onclick="closeModal('adminModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Confirm Delete -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <div class="modal-title" id="confirmTitle">تأكيد الحذف</div>
+    <div class="modal-sub" id="confirmSub">هل أنت متأكد؟</div>
+    <div class="modal-actions">
+      <button class="btn btn-danger btn-small" id="confirmOk">تأكيد</button>
+      <button class="btn btn-back btn-small" onclick="closeModal('confirmModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DATABASE (localStorage)
+// ═══════════════════════════════════════════════════════════════
+const DB = {
+  get: k => { try{ return JSON.parse(localStorage.getItem('pmt_'+k)) }catch{return null} },
+  set: (k,v) => localStorage.setItem('pmt_'+k, JSON.stringify(v)),
+};
+
+// DEFAULT DATA — init if first run
+function initDB(){
+  if(!DB.get('init')){
+    DB.set('managers', [
+      'عبدالمحسن العمري','حمود الزهراني','فهد المالكي','سارة القحطاني',
+      'محمد الدوسري','نورة العتيبي','خالد الشهري'
+    ]);
+    DB.set('projects', [
+      {id:1,name:'التحول الرقمي عبر أتمتة الأنظمة الإدارية والمالية والموارد البشرية (ERP)',phases:['ورشات العمل والتحليل','التنفيذ والتكامل','الانتقال والتشغيل الفعلي للنظام','التشغيل ودعم']},
+      {id:2,name:'تطوير وتشغيل منظومة الأعمال في وكالة التحول الرقمي عبر DevOps',phases:['التقييم والتحليل والتصميم','التنفيذ والتكامل','التدريب والتفعيل']},
+      {id:3,name:'خطة التحول الرقمي عبر Ivanti',phases:['تقييم الوضع الراهن','البناء والتنفيذ','التدريب ونقل المعرفة']},
+      {id:4,name:'تطوير وتحسين الموقع الإلكتروني الخارجي',phases:['مراجعة السياسات والامتثال','تطبيق الكود على المكونات والعناصر','التجربة والجودة والتحسين','النشر وإطلاق الموقع']},
+      {id:5,name:'تطوير وتحسين البوابة الداخلية',phases:['التقييم والتأسيس','نقل الخدمات والوحدات (Modules)','التجربة والجودة والتحسين','النشر وإطلاق البوابة']},
+      {id:6,name:'تطوير وتحسين تطبيق الموظف',phases:['التقييم والتأسيس','أمن المعلومات وإدارة الهوية','تحسين خدمات الموارد البشرية','تجربة المستخدم وواجهة التطبيق','التكامل مع الأنظمة الأخرى','النشر وإطلاق التطبيق']},
+      {id:7,name:'خطة التحول الرقمي عبر CRM',phases:['التحليل وتجهيز المتطلبات','بناء النظام','تفعيل النظام وإنشاء التقارير','التكامل مع الأنظمة الداخلية','التكامل مع الأنظمة الخارجية','النشر وإطلاق النظام']},
+      {id:8,name:'نظام إدارة المحتوى المؤسسي (ECM)',phases:['مشاركة المتطلبات','تجهيز بيئة المنظومة على الخوادم']},
+      {id:9,name:'خطة تصنيف قواعد البيانات',phases:['استرجاع الجداول والحقول','توزيع الجداول على المطورين','تصنيف قواعد بيانات Oracle','تصنيف قواعد بيانات SQL','مراجعة التصنيف واعتماده']},
+      {id:10,name:'خطة Zoom — منصة التواصل والاجتماعات',phases:['التحليل والتصميم','التنفيذ','الاختبار والتشغيل والإطلاق','نقل المعرفة والتدريب']},
+    ]);
+    DB.set('records', []);
+    DB.set('adminPw', 'admin123');
+    DB.set('init', true);
+  }
+}
+
+function getManagers(){ return DB.get('managers')||[] }
+function getProjects(){ return DB.get('projects')||[] }
+function getRecords(){ return DB.get('records')||[] }
+function saveRecord(r){ const rs=getRecords(); rs.push(r); DB.set('records',rs); }
+function delRecord(idx){ const rs=getRecords(); rs.splice(idx,1); DB.set('records',rs); renderRecords(); }
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+const pageMeta = {
+  form:      {title:'تقديم تحديث مشروع',     sub:'اختر مشروعك وأدخل آخر تحديث'},
+  dashboard: {title:'لوحة المتابعة',           sub:'نظرة عامة على جميع المشاريع'},
+  records:   {title:'سجل التحديثات',           sub:'جميع التحديثات المحفوظة'},
+  export:    {title:'تصدير لـ Power BI',       sub:'صدِّر البيانات واربطها بـ Power BI'},
+  admin:     {title:'إدارة النظام',             sub:'صلاحيات المسؤول فقط'},
+};
+let adminUnlocked = false;
+
+function goPage(name, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  const m=pageMeta[name];
+  document.getElementById('pageTitle').textContent=m.title;
+  document.getElementById('pageSub').textContent=m.sub;
+  if(name==='form'){ formStep=0; fd={}; renderForm(); }
+  if(name==='dashboard') renderDashboard();
+  if(name==='records') renderRecords();
+  if(name==='admin') renderAdmin();
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function requireAdmin(page, btn){
+  if(adminUnlocked){ goPage(page,btn); return; }
+  document.getElementById('adminPwInput').value='';
+  document.getElementById('adminModal').classList.add('open');
+  document.getElementById('adminModal').dataset.target=page;
+  document.getElementById('adminModal').dataset.btn=btn?.dataset?.page||'';
+  setTimeout(()=>document.getElementById('adminPwInput').focus(),100);
+}
+
+function checkAdmin(){
+  const pw = document.getElementById('adminPwInput').value;
+  if(pw === DB.get('adminPw')){
+    adminUnlocked=true;
+    closeModal('adminModal');
+    const target = document.getElementById('adminModal').dataset.target;
+    const btn = document.querySelector(`[data-page="${target}"]`);
+    goPage(target, btn);
+    toast('مرحباً، تم الدخول كمسؤول ✓','success');
+  } else {
+    toast('كلمة المرور غير صحيحة','error');
+    document.getElementById('adminPwInput').select();
+  }
+}
+
+function changePassword(){
+  const p1=document.getElementById('newPw1').value.trim();
+  const p2=document.getElementById('newPw2').value.trim();
+  if(!p1) return toast('أدخل كلمة المرور','error');
+  if(p1!==p2) return toast('كلمتا المرور غير متطابقتين','error');
+  DB.set('adminPw',p1);
+  document.getElementById('newPw1').value='';
+  document.getElementById('newPw2').value='';
+  toast('تم تغيير كلمة المرور ✓','success');
+}
+
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+// ═══════════════════════════════════════════════════════════════
+// FORM (4 steps)
+// ═══════════════════════════════════════════════════════════════
+let formStep=0, fd={};
+
+function renderForm(){
+  updateDots();
+  const fc=document.getElementById('formContent');
+  fc.innerHTML='';
+  [fStep0,fStep1,fStep2,fStep3][formStep](fc);
+}
+
+function updateDots(){
+  for(let i=0;i<4;i++){
+    const d=document.getElementById('sd'+i), c=document.getElementById('sc'+i);
+    d.className='stp'+(i<formStep?' done':i===formStep?' active':'');
+    c.textContent=i<formStep?'✓':(i+1);
+  }
+}
+
+function $e(tag,cls=''){const e=document.createElement(tag);if(cls)e.className=cls;return e;}
+function mkCard(ico,ttl,sub=''){
+  const c=$e('div','card');
+  c.innerHTML=`<div class="card-head"><div class="ch-icon">${ico}</div><div><div class="ch-title">${ttl}</div>${sub?`<div class="ch-sub">${sub}</div>`:''}</div></div><div class="card-body"></div>`;
+  return c;
+}
+function mkLabel(txt,req,hint){
+  const l=$e('label','fld-label');
+  l.textContent=txt;
+  if(req)l.innerHTML+=` <span class="req">*</span>`;
+  if(hint)l.innerHTML+=` <span class="hint">${hint}</span>`;
+  return l;
+}
+function mkNav(parent,backFn,nextFn,nTxt='التالي ←'){
+  const row=$e('div','btn-row');row.style.marginTop='8px';
+  if(backFn){const b=$e('button','btn btn-back');b.textContent='→ السابق';b.onclick=backFn;row.appendChild(b);}
+  const n=$e('button','btn btn-primary');n.textContent=nTxt;n.onclick=nextFn;row.appendChild(n);
+  parent.appendChild(row);
+}
+
+// Step 0: select manager + project
+function fStep0(fc){
+  const c=mkCard('🗂️','اختيار المدير والمشروع');
+  const b=c.querySelector('.card-body');
+
+  // Manager dropdown
+  const mf=$e('div','field');
+  mf.appendChild(mkLabel('اسم مدير المشروع',true));
+  const sel=$e('select');
+  sel.innerHTML='<option value="">-- اختر اسمك --</option>';
+  getManagers().forEach(m=>{
+    const o=$e('option');o.value=m;o.textContent=m;
+    if(fd.mgr===m)o.selected=true;
+    sel.appendChild(o);
+  });
+  sel.onchange=e=>fd.mgr=e.target.value;
+  mf.appendChild(sel);b.appendChild(mf);
+
+  // Project list
+  const pf=$e('div','field');
+  pf.appendChild(mkLabel('المشروع',true));
+  const pl=$e('div','proj-list');
+  getProjects().forEach(p=>{
+    const itm=$e('div','proj-itm'+(fd.pid===p.id?' sel':''));
+    itm.innerHTML=`<div class="proj-badge">${p.id}</div><div class="proj-name">${p.name}</div><div class="chk-circle">${fd.pid===p.id?'✓':''}</div>`;
+    itm.onclick=()=>{
+      document.querySelectorAll('.proj-itm').forEach(x=>{x.classList.remove('sel');x.querySelector('.chk-circle').textContent='';});
+      itm.classList.add('sel');itm.querySelector('.chk-circle').textContent='✓';
+      fd.pid=p.id;fd.pname=p.name;fd.phases=p.phases;
+    };
+    pl.appendChild(itm);
+  });
+  pf.appendChild(pl);b.appendChild(pf);
+
+  mkNav(b,null,()=>{
+    if(!fd.mgr)return toast('الرجاء اختيار اسمك','error');
+    if(!fd.pid)return toast('الرجاء اختيار المشروع','error');
+    formStep++;renderForm();
+  });
+  fc.appendChild(c);
+}
+
+// Step 1: status, %, phase, dates, risk
+function fStep1(fc){
+  const p=getProjects().find(x=>x.id===fd.pid);
+  const c=mkCard('📊','التقدم والحالة',p.name);
+  const b=c.querySelector('.card-body');
+
+  // Status
+  const sf=$e('div','field');sf.appendChild(mkLabel('حالة المشروع',true));
+  const ch=$e('div','chips');
+  [['cs1','قيد التنفيذ'],['cs2','مكتمل'],['cs3','متأخر'],['cs4','متوقف'],['cs5','لم يبدأ']].forEach(([id,lbl])=>{
+    const r=$e('input','chip-r');r.type='radio';r.name='cs';r.id=id;r.value=lbl;
+    if(fd.status===lbl)r.checked=true;
+    r.onchange=e=>fd.status=e.target.value;
+    const l=$e('label','chip-l');l.htmlFor=id;l.textContent=lbl;
+    ch.appendChild(r);ch.appendChild(l);
+  });
+  sf.appendChild(ch);b.appendChild(sf);
+
+  // Slider
+  const pv=fd.pct??0;
+  const slf=$e('div','field');slf.appendChild(mkLabel('نسبة الإنجاز',true));
+  const slr=$e('div','sl-row');
+  const sl=$e('input');sl.type='range';sl.min=0;sl.max=100;sl.step=5;sl.value=pv;
+  sl.style.setProperty('--v',pv+'%');
+  const pill=$e('div','pct-pill');pill.textContent=pv+'%';
+  sl.oninput=e=>{fd.pct=+e.target.value;pill.textContent=fd.pct+'%';sl.style.setProperty('--v',fd.pct+'%');};
+  slr.appendChild(sl);slr.appendChild(pill);slf.appendChild(slr);b.appendChild(slf);
+
+  // Phases
+  const phf=$e('div','field');phf.appendChild(mkLabel('المرحلة الحالية',true));
+  const phl=$e('div','ph-list');
+  p.phases.forEach((ph,i)=>{
+    const r=$e('input','ph-r');r.type='radio';r.name='ph';r.id='phx'+i;r.value=ph;
+    if(fd.phase===ph)r.checked=true;
+    r.onchange=e=>fd.phase=e.target.value;
+    const l=$e('label','ph-l');l.htmlFor='phx'+i;
+    l.innerHTML=`<div class="ph-num">${i+1}</div><span class="ph-txt">${ph}</span>`;
+    phl.appendChild(r);phl.appendChild(l);
+  });
+  phf.appendChild(phl);b.appendChild(phf);
+
+  // Dates + spend
+  const tw=$e('div','two');
+  [[`تاريخ الانتهاء المتوقع`,'date','endDate',false,'إن تغيّر'],[`نسبة الصرف من الميزانية`,'number','spend',false,'0-100']].forEach(([lbl,type,key,req,hint])=>{
+    const f=$e('div','field');f.appendChild(mkLabel(lbl,req,hint));
+    const inp=$e('input');inp.type=type;if(type==='number'){inp.min=0;inp.max=100;inp.placeholder='%';}
+    if(fd[key]!=null)inp.value=fd[key];
+    inp.oninput=e=>fd[key]=e.target.value;
+    f.appendChild(inp);tw.appendChild(f);
+  });
+  b.appendChild(tw);
+
+  // Risk
+  const rf=$e('div','field');rf.appendChild(mkLabel('مستوى المخاطر'));
+  rf.innerHTML+=`<div class="risk-g">
+    <input type="radio" class="risk-r" name="rsk" id="rr1" value="منخفض" ${fd.risk==='منخفض'?'checked':''}><label class="risk-l" for="rr1">🟢 منخفض</label>
+    <input type="radio" class="risk-r" name="rsk" id="rr2" value="متوسط"  ${fd.risk==='متوسط'?'checked':''}><label class="risk-l" for="rr2">🟡 متوسط</label>
+    <input type="radio" class="risk-r" name="rsk" id="rr3" value="عالٍ"   ${fd.risk==='عالٍ'?'checked':''}><label class="risk-l" for="rr3">🔴 عالٍ</label>
+  </div>`;
+  rf.querySelectorAll('[name=rsk]').forEach(r=>r.onchange=e=>fd.risk=e.target.value);
+  b.appendChild(rf);
+
+  mkNav(b,()=>{formStep--;renderForm();},()=>{
+    if(!fd.status)return toast('الرجاء اختيار الحالة','error');
+    if(fd.pct==null)return toast('الرجاء تحديد نسبة الإنجاز','error');
+    if(!fd.phase)return toast('الرجاء اختيار المرحلة','error');
+    formStep++;renderForm();
+  });
+  fc.appendChild(c);
+}
+
+// Step 2: text fields
+function fStep2(fc){
+  const c=mkCard('📝','التفاصيل والتحديات');
+  const b=c.querySelector('.card-body');
+  [['ach','الإنجازات خلال الفترة',true,'أبرز ما تم إنجازه...'],
+   ['chl','التحديات والعقبات',false,'العقبات الحالية...'],
+   ['sup','الدعم المطلوب',false,'قرارات أو تسهيلات...'],
+   ['nts','ملاحظات إضافية',false,'أي معلومات أخرى...'],
+  ].forEach(([k,lbl,req,ph])=>{
+    const f=$e('div','field');f.appendChild(mkLabel(lbl,req));
+    const ta=$e('textarea');ta.placeholder=ph;ta.rows=3;
+    if(fd[k])ta.value=fd[k];
+    ta.oninput=e=>fd[k]=e.target.value.trim();
+    f.appendChild(ta);b.appendChild(f);
+  });
+  mkNav(b,()=>{formStep--;renderForm();},()=>{
+    if(!fd.ach)return toast('الرجاء ذكر الإنجازات','error');
+    formStep++;renderForm();
+  },'مراجعة وحفظ ←');
+  fc.appendChild(c);
+}
+
+// Step 3: review + save
+function fStep3(fc){
+  const c=mkCard('✅','مراجعة وحفظ في قاعدة البيانات');
+  const b=c.querySelector('.card-body');
+  const rows=[
+    ['المشروع',fd.pname],['المدير',fd.mgr],['الحالة',fd.status],
+    ['نسبة الإنجاز',(fd.pct??0)+'%'],['المرحلة',fd.phase],
+    ['تاريخ الانتهاء المتوقع',fd.endDate||'—'],['نسبة الصرف',fd.spend!=null&&fd.spend!==''?fd.spend+'%':'—'],
+    ['المخاطر',fd.risk||'—'],
+    ['الإنجازات',(fd.ach||'').substring(0,80)+((fd.ach||'').length>80?'...':'')],
+  ];
+  const tbl=$e('div');
+  tbl.style.cssText='border:1px solid var(--border);border-radius:11px;overflow:hidden;margin-bottom:18px';
+  rows.forEach(([l,v])=>{
+    const r=$e('div');
+    r.style.cssText='display:flex;justify-content:space-between;align-items:flex-start;padding:10px 16px;gap:14px;border-bottom:1px solid var(--border);font-size:.85rem';
+    r.innerHTML=`<span style="color:var(--muted);font-weight:600;flex-shrink:0">${l}</span><span style="color:var(--navy);font-weight:700;text-align:left;word-break:break-word">${v||'—'}</span>`;
+    tbl.appendChild(r);
+  });
+  tbl.lastChild.style.borderBottom='none';
+  b.appendChild(tbl);
+
+  const br=$e('div','btn-row');
+  const bk=$e('button','btn btn-back');bk.textContent='→ تعديل';bk.onclick=()=>{formStep--;renderForm();};
+  const sv=$e('button','btn btn-success');sv.textContent='💾 حفظ في قاعدة البيانات';
+  sv.onclick=()=>{
+    const rec={
+      id: Date.now(),
+      pid:fd.pid, pname:fd.pname, mgr:fd.mgr,
+      status:fd.status, pct:fd.pct??0, phase:fd.phase,
+      endDate:fd.endDate||'', spend:fd.spend??'',
+      risk:fd.risk||'',ach:fd.ach||'',chl:fd.chl||'',
+      sup:fd.sup||'',nts:fd.nts||'',
+      savedAt:new Date().toLocaleDateString('ar-SA-u-nu-latn'),
+      savedAtISO:new Date().toISOString(),
+    };
+    saveRecord(rec);
+    fc.innerHTML='';
+    const sc=$e('div','card');
+    sc.innerHTML=`<div class="card-body"><div class="success-screen ok-screen">
+      <div class="ok-ring">✓</div>
+      <h2>تم الحفظ بنجاح!</h2>
+      <p>تم حفظ تحديث مشروع <strong>${fd.pname}</strong><br>في قاعدة البيانات ✓<br><br>
+      يمكن للمسؤول الآن تصدير البيانات لـ Power BI من قسم "تصدير".</p>
+      <button class="new-btn" onclick="goPage('form',document.querySelector('[data-page=form]'))">تقديم تحديث آخر</button>
+    </div></div>`;
+    fc.appendChild(sc);
+    updateDots();
+  };
+  br.appendChild(bk);br.appendChild(sv);b.appendChild(br);
+  fc.appendChild(c);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════════
+function renderDashboard(){
+  const records=getRecords();
+  // Latest record per project
+  const latest={};
+  records.forEach(r=>{
+    if(!latest[r.pid]||r.savedAtISO>latest[r.pid].savedAtISO) latest[r.pid]=r;
+  });
+  const rows=Object.values(latest);
+
+  const tot=rows.length, act=rows.filter(r=>r.status==='قيد التنفيذ').length,
+    don=rows.filter(r=>r.status==='مكتمل').length, lat=rows.filter(r=>r.status==='متأخر'||r.status==='متوقف').length;
+  document.getElementById('kpiRow').innerHTML=`
+    <div class="kpi k-tot"><div class="kpi-n">${tot}</div><div class="kpi-l">مشاريع لها تحديثات</div></div>
+    <div class="kpi k-act"><div class="kpi-n">${act}</div><div class="kpi-l">قيد التنفيذ</div></div>
+    <div class="kpi k-done"><div class="kpi-n">${don}</div><div class="kpi-l">مكتملة</div></div>
+    <div class="kpi k-late"><div class="kpi-n">${lat}</div><div class="kpi-l">متأخرة / متوقفة</div></div>`;
+
+  const statMap={'قيد التنفيذ':'b-act','مكتمل':'b-don','متأخر':'b-lat','متوقف':'b-hld'};
+  document.getElementById('dashTbody').innerHTML = rows.length
+    ? rows.map((r,i)=>`<tr>
+        <td>${i+1}</td>
+        <td style="max-width:220px;white-space:normal;font-size:.8rem;font-weight:600">${r.pname}</td>
+        <td>${r.mgr}</td>
+        <td><span class="badge ${statMap[r.status]||'b-non'}">${r.status}</span></td>
+        <td><div class="pbar-wrap"><div class="pbar-t"><div class="pbar-f" style="width:${r.pct}%"></div></div>${r.pct}%</div></td>
+        <td style="font-size:.78rem">${r.phase}</td>
+        <td style="font-size:.78rem;color:var(--muted)">${r.savedAt}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="7" class="tbl-empty">لا توجد تحديثات بعد — ادعُ مدراء المشاريع لتقديم تحديثاتهم</td></tr>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RECORDS
+// ═══════════════════════════════════════════════════════════════
+function renderRecords(){
+  const records=getRecords();
+  document.getElementById('recordsSub').textContent=records.length+' سجل محفوظ';
+  const statMap={'قيد التنفيذ':'b-act','مكتمل':'b-don','متأخر':'b-lat','متوقف':'b-hld'};
+  document.getElementById('recordsTbody').innerHTML = records.length
+    ? [...records].reverse().map((r,i)=>`<tr>
+        <td style="color:var(--muted)">${records.length-i}</td>
+        <td style="max-width:200px;white-space:normal;font-size:.8rem;font-weight:600">${r.pname}</td>
+        <td>${r.mgr}</td>
+        <td><span class="badge ${statMap[r.status]||'b-non'}">${r.status}</span></td>
+        <td><div class="pbar-wrap"><div class="pbar-t"><div class="pbar-f" style="width:${r.pct}%"></div></div>${r.pct}%</div></td>
+        <td style="font-size:.78rem">${r.phase}</td>
+        <td><span class="badge ${r.risk==='عالٍ'?'b-lat':r.risk==='متوسط'?'b-hld':'b-don'}">${r.risk||'—'}</span></td>
+        <td style="font-size:.76rem;color:var(--muted)">${r.savedAt}</td>
+        <td><div class="act-cell">
+          <button class="act-btn act-del" onclick="confirmDel(${records.length-1-i})">🗑️</button>
+        </div></td>
+      </tr>`).join('')
+    : `<tr><td colspan="9" class="tbl-empty">لا توجد سجلات</td></tr>`;
+}
+
+function confirmDel(idx){
+  document.getElementById('confirmTitle').textContent='حذف هذا التحديث؟';
+  document.getElementById('confirmSub').textContent='لا يمكن التراجع عن هذا الإجراء.';
+  document.getElementById('confirmOk').onclick=()=>{ delRecord(idx); closeModal('confirmModal'); toast('تم الحذف','success'); };
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+function confirmClearAll(){
+  if(!adminUnlocked) return requireAdmin('records', document.querySelector('[data-page=records]'));
+  document.getElementById('confirmTitle').textContent='حذف جميع السجلات؟';
+  document.getElementById('confirmSub').textContent='سيتم حذف كل التحديثات المحفوظة نهائياً.';
+  document.getElementById('confirmOk').onclick=()=>{ DB.set('records',[]); renderRecords(); closeModal('confirmModal'); toast('تم مسح جميع السجلات','success'); };
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════════════════════════
+function renderAdmin(){
+  // managers
+  const mgrs=getManagers();
+  document.getElementById('mgrTbody').innerHTML = mgrs.length
+    ? mgrs.map((m,i)=>`<tr><td style="color:var(--muted)">${i+1}</td><td style="font-weight:600">${m}</td>
+        <td><div class="act-cell"><button class="act-btn act-del" onclick="delManager(${i})">🗑️</button></div></td></tr>`).join('')
+    : `<tr><td colspan="3" class="tbl-empty">لا يوجد مدراء</td></tr>`;
+
+  // projects
+  const projs=getProjects();
+  document.getElementById('projTbody').innerHTML = projs.map((p,i)=>`<tr>
+    <td style="color:var(--muted)">${p.id}</td>
+    <td style="max-width:180px;white-space:normal;font-size:.8rem;font-weight:600">${p.name}</td>
+    <td style="font-size:.75rem;color:var(--muted)">${p.phases.length} مراحل</td>
+    <td><div class="act-cell"><button class="act-btn act-del" onclick="delProject(${i})">🗑️</button></div></td>
+  </tr>`).join('');
+}
+
+function addManager(){
+  const inp=document.getElementById('newMgrInput');
+  const name=inp.value.trim();
+  if(!name)return toast('أدخل اسم المدير','error');
+  const mgrs=getManagers();
+  if(mgrs.includes(name))return toast('الاسم موجود مسبقاً','error');
+  mgrs.push(name);DB.set('managers',mgrs);
+  inp.value='';renderAdmin();toast('تم إضافة المدير ✓','success');
+}
+
+function delManager(idx){
+  const mgrs=getManagers();mgrs.splice(idx,1);DB.set('managers',mgrs);renderAdmin();toast('تم الحذف','success');
+}
+
+function addProject(){
+  const nameEl=document.getElementById('newProjName');
+  const phEl=document.getElementById('newProjPhases');
+  const name=nameEl.value.trim(), phStr=phEl.value.trim();
+  if(!name)return toast('أدخل اسم المشروع','error');
+  const phases=phStr?phStr.split(/[،,]/).map(s=>s.trim()).filter(Boolean):['المرحلة الأولى'];
+  const projs=getProjects();
+  const newId=projs.length?Math.max(...projs.map(p=>p.id))+1:1;
+  projs.push({id:newId,name,phases});
+  DB.set('projects',projs);
+  nameEl.value='';phEl.value='';
+  renderAdmin();toast('تم إضافة المشروع ✓','success');
+}
+
+function delProject(idx){
+  const projs=getProjects();projs.splice(idx,1);DB.set('projects',projs);renderAdmin();toast('تم الحذف','success');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════════════════════
+const COLS=['رقم_المشروع','اسم_المشروع','مدير_المشروع','الحالة','نسبة_الإنجاز','المرحلة_الحالية','تاريخ_الانتهاء_المتوقع','نسبة_الصرف_من_الميزانية','مستوى_المخاطر','الإنجازات','التحديات','الدعم_المطلوب','ملاحظات','تاريخ_التحديث'];
+
+function getExportRows(){
+  return getRecords().map(r=>[r.pid,r.pname,r.mgr,r.status,r.pct/100,r.phase,r.endDate,r.spend!==''?r.spend/100:'',r.risk,r.ach,r.chl,r.sup,r.nts,r.savedAt]);
+}
+
+function exportExcel(){
+  const records=getRecords();
+  if(!records.length)return toast('لا توجد بيانات للتصدير','error');
+  const wb=XLSX.utils.book_new();
+  // Sheet 1
+  const d=[COLS,...getExportRows()];
+  const ws=XLSX.utils.aoa_to_sheet(d);
+  for(let i=2;i<=records.length+1;i++)['E','H'].forEach(col=>{if(ws[col+i])ws[col+i].z='0%';});
+  ws['!cols']=COLS.map((_,i)=>({wch:[8,40,16,14,12,28,16,14,12,35,35,35,25,16][i]||14}));
+  XLSX.utils.book_append_sheet(wb,ws,'بيانات_PowerBI');
+  // Sheet 2 — phases
+  const projs=getProjects(), phRows=[['رقم_المشروع','اسم_المشروع','رقم_المرحلة','اسم_المرحلة','هي_المرحلة_الحالية']];
+  const latest={};
+  records.forEach(r=>{if(!latest[r.pid]||r.savedAtISO>latest[r.pid].savedAtISO)latest[r.pid]=r;});
+  projs.forEach(p=>{
+    const cur=latest[p.id];
+    p.phases.forEach((ph,i)=>phRows.push([p.id,p.name,i+1,ph,cur&&cur.phase===ph?'نعم':'لا']));
+  });
+  const ws2=XLSX.utils.aoa_to_sheet(phRows);
+  ws2['!cols']=[{wch:8},{wch:40},{wch:10},{wch:32},{wch:14}];
+  XLSX.utils.book_append_sheet(wb,ws2,'مراحل_المشاريع');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['وقت_التصدير','عدد_السجلات'],[new Date().toLocaleString('ar-SA-u-nu-latn'),records.length]]),'سجل_التصدير');
+  XLSX.writeFile(wb,'متابعة_المشاريع_PowerBI.xlsx');
+  toast('تم تصدير '+records.length+' سجل ✓','success');
+}
+
+function exportCSV(){
+  const records=getRecords();
+  if(!records.length)return toast('لا توجد بيانات','error');
+  const rows=[COLS,...getExportRows()];
+  const csv=rows.map(r=>r.map(v=>'"'+(v??'').toString().replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='متابعة_المشاريع_PowerBI.csv';a.click();
+  toast('تم تصدير CSV ✓','success');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════
+function toast(msg, type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast'+(type?' '+type:'');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+initDB();
+document.getElementById('todayStr').textContent=
+  new Date().toLocaleDateString('ar-SA-u-nu-latn',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+document.getElementById('menuToggle').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
+renderForm();
+</script>
+</body>
+</html>
